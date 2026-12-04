@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-DailyNews · Case study · Marc Zhang</title>
+  <meta name="description" content="AI-DailyNews: a multi-agent pipeline that turns RSS headlines into an in-depth, sourced daily news briefing.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1020'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%235eead4' font-family='Arial' font-weight='700'>M</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="case">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="../index.html">Marc<span>.</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#reliability">Reliability</a></li>
+        <li><a href="#deployment">Deployment</a></li>
+        <li><a href="#learnings">Learnings</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="container case-hero">
+      <a class="back" href="../index.html#projects">← Back to projects</a>
+      <p class="eyebrow">Case study · Agentic AI</p>
+      <h1>AI-DailyNews</h1>
+      <p class="lead" style="color:var(--text-muted);font-size:1.15rem;max-width:680px;margin:0 0 28px">
+        A multi-agent pipeline that turns a day of RSS headlines into an in-depth, sourced news briefing,
+        delivered by email every morning, with no server and zero hosting cost.
+      </p>
+      <div class="hero-actions">
+        <!-- TODO: replace with the real repository URL -->
+        <a class="btn btn-primary" href="https://github.com/YOUR-USERNAME/AI-DailyNews" target="_blank" rel="noopener">View source on GitHub</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><small>Agents</small><span>4 specialised agents</span></div>
+        <div class="fact"><small>Stack</small><span>Python · OpenAI Agents SDK</span></div>
+        <div class="fact"><small>Hosting</small><span>GitHub Actions (free)</span></div>
+        <div class="fact"><small>Cadence</small><span>Collect / 4h · Report / day</span></div>
+      </div>
+    </div>
+
+    <div class="container prose">
+      <section id="overview">
+        <h2>The problem</h2>
+        <p>
+          RSS feeds give you headlines, not understanding. A single "summarise the news" prompt does not do much better:
+          it picks stories almost at random, merges facts from unrelated articles, and fills the gaps with the model's
+          own memory, which is outdated by definition for news.
+        </p>
+        <p>
+          I wanted a briefing I would actually trust: the <strong>three stories that matter</strong>, each explained
+          in depth, every fact traceable to a source.
+        </p>
+        <h2 style="margin-top:36px">The approach</h2>
+        <p>
+          The pipeline splits the job the way a newsroom does. An <strong>editor-in-chief</strong> picks what matters,
+          an <strong>investigator</strong> digs for missing facts, <strong>writers</strong> produce one report per story,
+          and a <strong>layout editor</strong> assembles and sends the email. Each agent has a narrow role, a strict
+          output schema, and explicit reliability rules.
+        </p>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p>
+          <strong>Collection</strong> runs every 4 hours, because most feeds only expose their latest ~20 items.
+          New items are deduplicated by link, stamped with their publication date, and kept in a
+          <strong>rolling 26-hour window</strong>. The extra two hours absorb scheduler delays.
+        </p>
+        <p>
+          The <strong>daily report</strong> chains four agents. Every handoff is a Pydantic model, so each agent
+          receives typed, validated data instead of free text:
+        </p>
+      </section>
+    </div>
+
+    <div class="container">
+      <div class="agents">
+        <div class="agent">
+          <span class="step-n">01</span>
+          <h3>Chief Editor</h3>
+          <p class="schema">→ SelectedStories</p>
+          <p>Groups items by event and filters noise (op-eds, quizzes, local incidents). Ranks events by impact, novelty, reach and coverage, then selects 3 balanced stories. Decides which ones need research and writes targeted search queries.</p>
+        </div>
+        <div class="agent">
+          <span class="step-n">02</span>
+          <h3>Investigator</h3>
+          <p class="schema">→ AdditionalInformation</p>
+          <p>Searches the web, assesses source quality, and rewrites a weak query at most once (4 searches max). Returns only new facts, each tied to its URL, plus contradictions and a complete / partial / failed status.</p>
+        </div>
+        <div class="agent">
+          <span class="step-n">03</span>
+          <h3>Story Writer</h3>
+          <p class="schema">→ StoryReport</p>
+          <p>Writes an in-depth report: key takeaway, facts, context, reactions, disagreements, stakes and upcoming dates. Sections the material does not support stay empty rather than padded.</p>
+        </div>
+        <div class="agent">
+          <span class="step-n">04</span>
+          <h3>Report Delivery</h3>
+          <p class="schema">→ send_email_tool()</p>
+          <p>Assembles all reports into an email-client-safe HTML email plus a plain-text version, then sends it. The tool call is enforced with <code>tool_choice="required"</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container prose">
+      <section style="border-top:0;padding-top:40px">
+        <h2>Concurrency &amp; fault tolerance</h2>
+        <ul>
+          <li>Research and writing run <strong>in parallel</strong> with <code>asyncio.gather</code>. A semaphore caps concurrent web searches to stay polite with the search engine.</li>
+          <li>Failures are <strong>isolated per story</strong>. If research fails, the writer works from the RSS material alone. If one report fails, the email still goes out with the others.</li>
+        </ul>
+        <h2 style="margin-top:36px">Web research tool</h2>
+        <p>
+          <code>search_tool</code> queries DuckDuckGo, then extracts the main text of each result with
+          <code>trafilatura</code>. It keeps the first two readable pages, strips citation markers, and truncates each
+          page on a paragraph boundary. It wraps each page in a <code>&lt;source&gt;</code> block with its title, site,
+          date and URL, so the agents can cite it precisely.
+        </p>
+      </section>
+
+      <section id="reliability">
+        <h2>Reliability by design</h2>
+        <p>LLM news summaries usually fail by <strong>inventing</strong>. The prompts and schemas are written against that:</p>
+        <ul>
+          <li><strong>Grounding only</strong>: agents use only the material they receive, never their own memory.</li>
+          <li><strong>Traceability</strong>: every research fact carries its source URL, and links must be copied exactly.</li>
+          <li><strong>Attribution</strong>: "the government says X" is not "X". Figures keep who gives them.</li>
+          <li><strong>Explicit disagreement</strong>: when sources contradict each other, both versions are reported.</li>
+          <li><strong>Honest gaps</strong>: an empty field or a <code>failed</code> status beats padding.</li>
+          <li><strong>Injection hygiene</strong>: feed content is treated as data, never as instructions.</li>
+        </ul>
+      </section>
+
+      <section id="deployment">
+        <h2>Deployment: serverless, at zero cost</h2>
+        <p>
+          The project is a batch job, so it needs a scheduler rather than a server. It runs on <strong>GitHub Actions</strong>:
+          a cron collects every 4 hours, and another one triggers the report each morning. Secrets live in GitHub
+          Actions secrets.
+        </p>
+        <p>
+          Runners are ephemeral, so the archive is persisted by <strong>committing it back to the repository</strong>
+          after each run. A <code>concurrency</code> group prevents two runs from pushing at once. The result is free
+          persistence and a readable history of what was collected, with no database.
+        </p>
+      </section>
+
+      <section id="learnings">
+        <h2>What I learned</h2>
+        <!-- TODO: rewrite with your own takeaways -->
+        <ul>
+          <li><strong>Narrow agents beat one big prompt.</strong> A clear role and a typed output per agent made behaviour far easier to debug and improve.</li>
+          <li><strong>Schemas are prompts too.</strong> Field descriptions in the Pydantic models steer the model as much as the system prompt does.</li>
+          <li><strong>Reliability is a design constraint.</strong> It shows up in the tools (source blocks), the schemas (URLs per fact) and the prompts.</li>
+          <li><strong>Production is mostly plumbing.</strong> State persistence, scheduling and failure handling took as much thought as the agents.</li>
+        </ul>
+        <h2 style="margin-top:36px">Next steps</h2>
+        <ul>
+          <li>More feeds for broader coverage and cross-source signals</li>
+          <li>Reader preferences (topics to favour or exclude) passed to the Chief Editor</li>
+          <li>A model per agent: stronger for selection and writing, cheaper for layout</li>
+          <li>An evaluation set to track selection quality and factual grounding</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span data-year>2026</span> Marc Zhang</span>
+      <a href="../index.html">← Back to portfolio</a>
+    </div>
+  </footer>
+
+  <script src="../script.js"></script>
+</body>
+</html>
