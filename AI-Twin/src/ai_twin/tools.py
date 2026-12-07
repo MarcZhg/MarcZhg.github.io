@@ -24,7 +24,7 @@ def record_user_details(email, name="Name not provided", notes="Notes not provid
 
 
 def record_unknown_question(question):
-    _notify("AT Twin - unknonw quesiton", question)
+    _notify("AI Twin - unknown question", question)
     return "Unknown question received"
 
 
