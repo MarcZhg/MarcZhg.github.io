@@ -1,0 +1,4 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/AI-Twin/.venv/Scripts/python.exe",
+  "python.analysis.extraPaths": ["AI-Twin/src"]
+}

@@ -1,0 +1,15 @@
+# Secrets: never commit them
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# AI Twin runtime files
+output/
+.gradio/
+
+# OS
+.DS_Store
+Thumbs.db
