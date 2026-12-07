@@ -1,0 +1,23 @@
+[project]
+name = "ai-twin"
+version = "0.1.0"
+description = "An AI digital twin that chats with visitors about my career, built with OpenAI tool calling and Gradio"
+readme = "README.md"
+authors = [
+    { name = "Marc Zhang", email = "marc91.perso@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "gradio[mcp,oauth]==6.32.0",
+    "httpx>=0.29.0",
+    "openai>=3.60.0",
+    "pypdf>=7.2.0",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+ai-twin = "ai_twin:main"
+
+[build-system]
+requires = ["uv_build>=0.12.9,<0.13.0"]
+build-backend = "uv_build"
