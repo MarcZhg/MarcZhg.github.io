@@ -1,0 +1,36 @@
+name: Deploy AI Twin to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "AI-Twin/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ai-twin
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Upload AI-Twin folder to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: >
+          uvx --from huggingface_hub hf upload MarcZhg/AI-Twin ./AI-Twin .
+          --repo-type space
+          --exclude ".env"
+          --exclude ".venv/*"
+          --exclude "**/__pycache__/*"
+          --commit-message "Deploy from GitHub ${{ github.sha }}"
