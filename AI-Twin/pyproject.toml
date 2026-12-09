@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "anthropic>=2.18.0",
     "gradio[mcp,oauth]==6.32.0",
     "httpx>=0.29.0",
     "openai>=3.60.0",

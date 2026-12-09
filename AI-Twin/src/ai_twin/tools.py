@@ -3,7 +3,7 @@ import httpx
 from ai_twin.config import NTFY_TOPIC
 
 
-def _notify(title, message):
+def notify(title, message):
     print(f"[{title}] {message}", flush=True)
     if not NTFY_TOPIC:
         return
@@ -19,12 +19,12 @@ def _notify(title, message):
 
 
 def record_user_details(email, name="Name not provided", notes="Notes not provided"):
-    _notify("AI Twin - new contact", f"{name} <{email}>\n{notes}")
+    notify("AI Twin - new contact", f"{name} <{email}>\n{notes}")
     return "User details received"
 
 
 def record_unknown_question(question):
-    _notify("AI Twin - unknown question", question)
+    notify("AI Twin - unknown question", question)
     return "Unknown question received"
 
 

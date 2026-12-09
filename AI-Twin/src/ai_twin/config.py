@@ -13,3 +13,6 @@ OUTPUT_DIR = Path(os.getenv("OUTPUT_DIR", ROOT / "output"))
 MODEL_NAME = os.getenv("MODEL_NAME", "gpt-5.4-nano")
 
 NTFY_TOPIC = os.getenv("NTFY_TOPIC")
+
+JUDGE_ENABLED = os.getenv("JUDGE_ENABLED", "true").lower() == "true"
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
