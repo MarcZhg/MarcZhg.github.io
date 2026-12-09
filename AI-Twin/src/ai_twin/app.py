@@ -4,8 +4,9 @@ from openai import OpenAI
 from collections import defaultdict, deque
 from ai_twin.config import MODEL_NAME
 from ai_twin.context import build_system_prompt
+from ai_twin.judge import Judge, create_judge
 from ai_twin.styles import CSS, EXAMPLES, JS
-from ai_twin.tools import handle_tool_calls, tools
+from ai_twin.tools import handle_tool_calls, notify, tools
 
 
 MAX_TOOL_ROUNDS = 5
@@ -14,6 +15,14 @@ MAX_HISTORY_MESSAGE = 20
 MAX_OUTPUT_TOKENS = 800
 RATE_LIMIT = 30
 RATE_WINDOW = 3600
+
+
+UNAVAILABLE_MESSAGE = "I'm unavailable right now. Please use the contact section of the website."
+EMPTY_MESSAGE = "Sorry, something went wrong. Please try again."
+REJECTED_MESSAGE = (
+    "I'd rather keep this conversation focused on my professional background. "
+    "Feel free to ask me about my experience, skills or projects!"
+)
 
 
 try:  
@@ -45,14 +54,41 @@ def _is_rate_limited(ip):
     return False
 
 
-def create_chat(client: OpenAI, system_prompt: str):
-    system = [{"role": "system", "content": system_prompt}]
+def _rejected_prompt(system_prompt: str, answer: str, feedback: str, tools_called: list[str]) -> str:
+    already = ", ".join(tools_called) if tools_called else "none"
+    return (
+        f"{system_prompt}\n\n"
+        "# Previous answer rejected\n\n"
+        "You just tried to reply, but quality control rejected your reply. "
+        "Write a new reply that fixes the problem.\n\n"
+        f"## Your attempted answer\n\n{answer}\n\n"
+        f"## Reason for rejection\n\n{feedback}\n\n"
+        f"## Tools already called for this message\n\n{already}\n"
+        "Do not call these tools again with the same arguments."     
+    )
+
+
+def create_chat(client: OpenAI, system_prompt: str, judge: Judge | None = None):
 
     def complete(messages):
         return client.chat.completions.create(
             model=MODEL_NAME, messages=messages, tools=tools,
             max_completion_tokens=MAX_OUTPUT_TOKENS
         )
+
+    def run_agent(system: str, history: list[dict], message: str) -> tuple[str | None, list[str]]:
+        messages = [{"role": "system", "content": system}] + history + [{"role": "user", "content": message}]
+        tools_called: list[str] = []
+        response = complete(messages)
+        rounds = 0
+        while response.choices[0].finish_reason == "tool_calls" and rounds < MAX_TOOL_ROUNDS:
+            assistant_message = response.choices[0].message
+            messages.append(assistant_message)
+            tools_called += [tool_call.function.name for tool_call in assistant_message.tool_calls]
+            messages.extend(handle_tool_calls(assistant_message.tool_calls))
+            response = complete(messages)
+            rounds += 1
+        return response.choices[0].message.content, tools_called
 
     def chat(message, history, request: gr.Request):
         if len(message) > MAX_MESSAGE_CHARS:
@@ -65,22 +101,33 @@ def create_chat(client: OpenAI, system_prompt: str):
             for h in history[-MAX_HISTORY_MESSAGE:]
             if h["role"] in ("user", "assistant")
         ]
-        messages = system + history + [{"role": "user", "content": message}]
 
         try:
-            response = complete(messages)
-            rounds = 0
-            while response.choices[0].finish_reason == "tool_calls" and rounds < MAX_TOOL_ROUNDS:
-                assistant_message = response.choices[0].message
-                messages.append(assistant_message)
-                messages.extend(handle_tool_calls(assistant_message.tool_calls))
-                response = complete(messages)
-                rounds += 1
+            answer, tools_called = run_agent(system_prompt, history, message)
         except Exception as e:
             print(f"OpenAI error: {e}", flush=True)
-            return "I'm unavailable right now. Please use the contact section of the website."
+            return UNAVAILABLE_MESSAGE
 
-        return response.choices[0].message.content or "Sorry, something went wrong. Please try again."
+        if not answer:
+            return EMPTY_MESSAGE
+        if judge is None:
+            return answer
+
+        evaluation = judge.evaluate(message, history, answer, tools_called)
+        if evaluation is None or evaluation.is_acceptable:
+            return answer
+
+        notify(
+            "AI Twin - judge rejection",
+            f"Question: {message}\n\nRejected reply: {answer}\n\nFeedback: {evaluation.feedback}",
+        )
+        retry_system = _rejected_prompt(system_prompt, answer, evaluation.feedback, tools_called)
+        try:
+            retry_answer, _ = run_agent(retry_system, history, message)
+        except Exception as e:
+            print(f"OpenAI error on retry: {e}", flush=True)
+            return REJECTED_MESSAGE
+        return retry_answer or REJECTED_MESSAGE
 
     return chat
 
@@ -93,7 +140,7 @@ def _zerogpu_stub():
 
 
 def launch() -> None:
-    chat = create_chat(OpenAI(), build_system_prompt())
+    chat = create_chat(OpenAI(), build_system_prompt(), create_judge())
     with gr.Blocks(title="Digital Twin") as demo:
         gr.ChatInterface(
             chat,
