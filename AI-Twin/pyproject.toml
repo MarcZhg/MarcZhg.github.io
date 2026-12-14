@@ -1,7 +1,7 @@
 [project]
 name = "ai-twin"
 version = "0.1.0"
-description = "An AI digital twin that chats with visitors about my career, built with OpenAI tool calling and Gradio"
+description = "An AI digital twin that chats with visitors about my career, built with OpenAI tool calling and FastAPI"
 readme = "README.md"
 authors = [
     { name = "Marc Zhang", email = "marc91.perso@gmail.com" }
@@ -9,13 +9,13 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.18.0",
-    "fastapi[standard]>=0.165.0",
+    "fastapi>=0.165.0",
     "gradio[mcp,oauth]==6.32.0",
     "httpx>=0.29.0",
     "openai>=3.60.0",
     "pypdf>=7.2.0",
     "python-dotenv>=1.0",
-    "uvicorn>=0.55.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [project.scripts]

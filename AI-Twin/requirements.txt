@@ -19,6 +19,7 @@ anyio==4.16.0
     #   openai
     #   sse-starlette
     #   starlette
+    #   watchfiles
 attrs==26.1.0
     # via
     #   jsonschema
@@ -51,8 +52,10 @@ cryptography==51.0.1
 docstring-parser==0.18.0
     # via anthropic
 fastapi==0.165.0
-    # via gradio
-filelock==4.3.2
+    # via
+    #   ai-twin
+    #   gradio
+filelock==4.5.3
     # via huggingface-hub
 fsspec==2026.9.0
     # via
@@ -73,12 +76,14 @@ h11==0.16.0
     #   uvicorn
 hf-gradio==0.4.1
     # via gradio
-hf-xet==1.8.0 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
     # via huggingface-hub
 httpcore==1.0.9
     # via httpx
 httpcore2==2.16.2 ; sys_platform != 'emscripten'
     # via httpx2
+httptools==0.9.0
+    # via uvicorn
 httpx==0.29.0
     # via
     #   ai-twin
@@ -95,7 +100,7 @@ httpx2==2.16.2
     #   openai
 httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscripten'
     # via httpx2
-huggingface-hub==2.5.0
+huggingface-hub==2.7.0
     # via
     #   gradio
     #   gradio-client
@@ -138,7 +143,7 @@ numpy==2.5.5 ; python_full_version >= '3.12'
     #   pandas
 openai==3.60.0
     # via ai-twin
-opentelemetry-api==1.45.2
+opentelemetry-api==1.46.1
     # via
     #   anthropic
     #   fastapi
@@ -149,7 +154,7 @@ packaging==26.4
     #   gradio
     #   gradio-client
     #   huggingface-hub
-pandas==3.1.1
+pandas==3.1.2
     # via gradio
 pillow==13.0.0
     # via gradio
@@ -182,6 +187,7 @@ python-dotenv==1.2.4
     # via
     #   ai-twin
     #   pydantic-settings
+    #   uvicorn
 python-multipart==0.0.34
     # via
     #   gradio
@@ -194,6 +200,7 @@ pyyaml==6.0.4
     # via
     #   gradio
     #   huggingface-hub
+    #   uvicorn
 referencing==0.37.0
     # via
     #   jsonschema
@@ -214,7 +221,7 @@ sniffio==1.3.1
     # via
     #   anthropic
     #   openai
-sse-starlette==3.7.1
+sse-starlette==3.8.0
     # via mcp
 starlette==1.10.0
     # via
@@ -264,5 +271,12 @@ tzdata==2026.6
     #   python-dateutil
 uvicorn==0.55.0
     # via
+    #   ai-twin
     #   gradio
     #   mcp
+uvloop==0.24.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'
+    # via uvicorn
+watchfiles==1.3.0
+    # via uvicorn
+websockets==17.4
+    # via uvicorn
