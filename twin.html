@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Twin, Marc Zhang</title>
+  <meta name="description" content="Chat with Marc Zhang's AI twin about his background, skills and projects.">
+  <meta property="og:title" content="Chat with Marc Zhang's AI twin">
+  <meta property="og:description" content="An AI assistant that answers questions about Marc's background, skills and projects, using his CV.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2318181b'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='700'>M</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="index.html">Marc</a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">☰</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a href="twin.html" aria-current="page">AI Twin</a></li>
+        <li><a href="index.html#experience">Experience</a></li>
+        <li><a href="index.html#education">Education</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="twin-page">
+      <div class="container">
+        <h1 class="section-title">AI Twin</h1>
+        <p class="twin-intro">
+          Ask my AI twin anything about my background, skills and projects. It answers in my name,
+          using only my CV, and lets me know when you'd like to get in touch.
+        </p>
+        <p class="twin-note" id="privacy">
+          This is an AI and may make mistakes. Conversations are processed by OpenAI; if you leave your email,
+          it is only used to get back to you and deleted on request. The first reply can take a few seconds
+          while the assistant wakes up.
+        </p>
+
+        <div class="chat chat--page" data-chat>
+          <div class="chat-header">
+            <div class="chat-avatar" aria-hidden="true">M</div>
+            <div class="chat-heading">
+              <h2 class="chat-title">Marc's AI Twin</h2>
+              <p class="chat-status" data-chat-status data-state="idle">
+                <span class="chat-status-dot" aria-hidden="true"></span><span data-chat-status-text>Ask me about my background</span>
+              </p>
+            </div>
+            <div class="chat-actions">
+              <button type="button" class="chat-icon-btn" data-chat-reset aria-label="Start a new conversation" title="New conversation">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-messages" data-chat-messages role="log" aria-live="polite" aria-label="Conversation"></div>
+
+          <div class="chat-suggestions" data-chat-suggestions>
+            <button type="button" class="chat-suggestion">Tell me about your background and experience.</button>
+            <button type="button" class="chat-suggestion">What kinds of projects are you working on now?</button>
+            <button type="button" class="chat-suggestion">What are your strongest technical skills?</button>
+            <button type="button" class="chat-suggestion">How can I get in touch with you?</button>
+          </div>
+
+          <form class="chat-form" data-chat-form>
+            <label class="sr-only" for="chat-input-page">Your message</label>
+            <input class="chat-input" id="chat-input-page" data-chat-input type="text" maxlength="1000"
+                   autocomplete="off" placeholder="Ask about my experience, skills or projects…">
+            <button type="submit" class="chat-send" aria-label="Send">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </form>
+          <p class="chat-disclaimer">AI answers may contain mistakes.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span data-year>2026</span> Marc Zhang</span>
+      <span>Built with plain HTML, CSS &amp; JS, hosted on GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>
