@@ -1,11 +1,14 @@
 from typing import Literal
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field
-from ai_twin.twin import MAX_MESSAGE_CHARS, Twin
+from ai_twin.twin import MAX_MESSAGE_CHARS, RATE_WINDOW, Twin, MessageTooLong, RateLimited, Unavailable
 from ai_twin.context import build_system_prompt
 from ai_twin.judge import create_judge
+from ai_twin.config import ALLOWED_ORIGINS
 
 
 MAX_CONTENT_LENGTH = 4000
@@ -38,6 +41,40 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"]
+)
+
+
+@app.exception_handler(MessageTooLong)
+async def handle_message_too_long(request: Request, exc: MessageTooLong):
+    return JSONResponse(
+        status_code=422,
+        content={"detail": f"Message must be at most {exc.max_chars} characters"}
+    )
+
+
+@app.exception_handler(RateLimited)
+async def handle_rate_limited(request: Request, exc: RateLimited):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many messages. Try again later."},
+        headers={"Retry-After": str(RATE_WINDOW)}
+    )
+
+
+@app.exception_handler(Unavailable)
+async def handle_unavailable(request: Request, exc: Unavailable):
+    print(f"Twin unavailable: {exc!r} (cause: {exc.__cause__!r})", flush=True)
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "The assistant is temporarily unavailable."}
+    )
 
 
 @app.get("/health")
