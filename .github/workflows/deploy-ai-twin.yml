@@ -33,4 +33,5 @@ jobs:
           --exclude ".env"
           --exclude ".venv/*"
           --exclude "**/__pycache__/*"
+          --delete "*.py"
           --commit-message "Deploy from GitHub ${{ github.sha }}"

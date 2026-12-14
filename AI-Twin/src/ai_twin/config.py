@@ -16,3 +16,9 @@ NTFY_TOPIC = os.getenv("NTFY_TOPIC")
 
 JUDGE_ENABLED = os.getenv("JUDGE_ENABLED", "true").lower() == "true"
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", "claude-haiku-5-5")
+
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "https://marczhg.github.io").split(",")
+    if origin.strip()
+]

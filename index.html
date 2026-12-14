@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="chat.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -24,7 +25,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="#twin">AI Twin</a></li>
+        <li><a href="twin.html">AI Twin</a></li>
         <li><a href="#experience">Experience</a></li>
         <li><a href="#education">Education</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -105,34 +106,10 @@
       </div>
     </section>
 
-    <!-- ================= AI TWIN ================= -->
-    <section id="twin" class="reveal">
-      <div class="container">
-        <h2 class="section-title"><span class="num">03</span>AI Twin</h2>
-        <p class="twin-intro">
-          Ask my AI twin anything about my background, skills and projects. It answers in my name,
-          using only my CV, and lets me know when you'd like to get in touch.
-        </p>
-        <p class="twin-note">
-          This is an AI and may make mistakes. Conversations are processed by OpenAI; if you leave your email,
-          it is only used to get back to you and deleted on request. If the chat takes a moment to load, it is
-          waking up.
-          <a href="https://marczhg-ai-twin.hf.space" target="_blank" rel="noopener">Open in a new tab ↗</a>
-        </p>
-        <div class="twin-frame">
-          <iframe
-            src="https://marczhg-ai-twin.hf.space/?__theme=light"
-            title="Chat with Marc's AI twin"
-            loading="lazy"
-            allow="clipboard-write"></iframe>
-        </div>
-      </div>
-    </section>
-
     <!-- ================= EXPERIENCE ================= -->
     <section id="experience" class="reveal">
       <div class="container">
-        <h2 class="section-title"><span class="num">04</span>Experience</h2>
+        <h2 class="section-title"><span class="num">03</span>Experience</h2>
         <ol class="timeline">
           <li>
             <h3>AI Engineer Intern</h3>
@@ -184,7 +161,7 @@
     <!-- ================= EDUCATION ================= -->
     <section id="education" class="reveal">
       <div class="container">
-        <h2 class="section-title"><span class="num">05</span>Education</h2>
+        <h2 class="section-title"><span class="num">04</span>Education</h2>
         <ol class="timeline">
           <li>
             <h3>Master of Science in Engineering</h3>
@@ -208,7 +185,7 @@
     <!-- ================= CONTACT ================= -->
     <section id="contact" class="contact reveal">
       <div class="container">
-        <h2 class="section-title"><span class="num">06</span>Get in touch</h2>
+        <h2 class="section-title"><span class="num">05</span>Get in touch</h2>
         <p>
           I'm looking for a 5-to-6-month internship as an ML Engineer, AI Engineer or Data Scientist,
           starting March/April 2027. Feel free to reach out.
@@ -225,6 +202,65 @@
     </div>
   </footer>
 
+  <!-- ================= AI TWIN WIDGET ================= -->
+  <div class="chat-widget" data-chat-widget>
+    <div class="chat-teaser" data-chat-teaser hidden>
+      <button type="button" class="chat-teaser-open" data-chat-teaser-open>
+        <strong>Questions about me?</strong> Ask my AI twin.
+      </button>
+      <button type="button" class="chat-teaser-close" data-chat-teaser-close aria-label="Dismiss">×</button>
+    </div>
+
+    <div class="chat-panel" id="chat-panel" data-chat-panel role="dialog" aria-label="Chat with Marc's AI twin">
+      <div class="chat" data-chat>
+        <div class="chat-header">
+          <div class="chat-avatar" aria-hidden="true">M</div>
+          <div class="chat-heading">
+            <p class="chat-title">Marc's AI Twin</p>
+            <p class="chat-status" data-chat-status data-state="idle">
+              <span class="chat-status-dot" aria-hidden="true"></span><span data-chat-status-text>Ask me about my background</span>
+            </p>
+          </div>
+          <div class="chat-actions">
+            <button type="button" class="chat-icon-btn" data-chat-reset aria-label="Start a new conversation" title="New conversation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+            <a class="chat-icon-btn" href="twin.html" aria-label="Open the full-page chat" title="Open full page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/></svg>
+            </a>
+            <button type="button" class="chat-icon-btn" data-chat-close aria-label="Minimize the chat" title="Minimize">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-messages" data-chat-messages role="log" aria-live="polite" aria-label="Conversation"></div>
+
+        <div class="chat-suggestions" data-chat-suggestions>
+          <button type="button" class="chat-suggestion">What are your strongest technical skills?</button>
+          <button type="button" class="chat-suggestion">What are you working on now?</button>
+          <button type="button" class="chat-suggestion">How can I get in touch?</button>
+        </div>
+
+        <form class="chat-form" data-chat-form>
+          <label class="sr-only" for="chat-input-widget">Your message</label>
+          <input class="chat-input" id="chat-input-widget" data-chat-input type="text" maxlength="1000"
+                 autocomplete="off" placeholder="Ask me anything…">
+          <button type="submit" class="chat-send" aria-label="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          </button>
+        </form>
+        <p class="chat-disclaimer">AI answers may contain mistakes. Processed by OpenAI. <a href="twin.html#privacy">Details</a></p>
+      </div>
+    </div>
+
+    <button type="button" class="chat-launcher" data-chat-launcher aria-controls="chat-panel" aria-expanded="false" aria-label="Chat with my AI twin">
+      <svg class="icon-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M9 13v2"/><path d="M15 13v2"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
+
   <script src="script.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>
