@@ -79,6 +79,8 @@ The OpenAI and Anthropic SDK calls are blocking. Routes are plain `def`, so Fast
 ### Hosting under a free-tier constraint
 On a free Hugging Face account, Docker Spaces are no longer available: the only Spaces that run a server are Gradio Spaces on ZeroGPU, and ZeroGPU only starts if a `@spaces.GPU` function is wired to a Gradio event. Rather than pay for a plan or move to another host, `app.py` mounts a minimal Gradio page containing that (never called) stub inside the FastAPI app and serves everything with uvicorn. The Space is a Gradio Space in name only.
 
+One pitfall surfaced only in production: Spaces enable Gradio's server-side rendering, whose Node server grabs the first free port from 7860 while the page is mounted, before uvicorn binds it. It went unnoticed locally because Windows lets `0.0.0.0:7860` and `127.0.0.1:7860` coexist, whereas Linux refuses the second bind. The stub is mounted with `ssr_mode=False`.
+
 The cost is a heavy dependency (Gradio) used only to boot, and reliance on platform behavior that may change. The core and the API do not depend on it: the `Dockerfile` runs the same API on any container host, as an escape hatch.
 
 ### Known limitations and next steps
