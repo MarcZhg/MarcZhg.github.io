@@ -53,7 +53,10 @@ def root():
     return RedirectResponse(GRADIO_PATH)
 
 
-app = gr.mount_gradio_app(app, stub_page, path=GRADIO_PATH)
+# ssr_mode=False: Spaces turn Gradio's server-side rendering on, which starts a
+# Node server on the first free port from 7860, so it would take the port before
+# uvicorn binds it. The stub page needs no SSR.
+app = gr.mount_gradio_app(app, stub_page, path=GRADIO_PATH, ssr_mode=False)
 
 
 if __name__ == "__main__":
