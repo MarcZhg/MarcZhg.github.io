@@ -1,26 +1,22 @@
-"""Entry point of the Hugging Face Space.
-
-The real application is the FastAPI app in src/ai_twin/api.py. This file only
-exists because of a hosting constraint: on a free Hugging Face account, the only
-Spaces that can run a server are Gradio Spaces on ZeroGPU hardware, and ZeroGPU
-refuses to start without a @spaces.GPU function wired to a Gradio event.
-
-So the Space is a Gradio Space in name only: it mounts a tiny Gradio page (the
-GPU stub) inside the FastAPI app, then serves the whole thing with uvicorn.
-Locally, run the API directly instead: `uv run uvicorn ai_twin.api:app --reload`.
-"""
-
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
-try:  # only installed on ZeroGPU Spaces
+try:
     import spaces
     gpu = spaces.GPU
 except ImportError:
     def gpu(fn):
         return fn
+
+import os
+from huggingface_hub import snapshot_download
+
+DATA_REPO = os.getenv("DATA_REPO")
+if DATA_REPO:
+    snapshot_download(repo_id=DATA_REPO, repo_type="dataset",
+                      local_dir=Path(__file__).parent / "data")
 
 import gradio as gr
 import uvicorn
