@@ -25,9 +25,9 @@ The chat UI is one component used in two places: a floating widget that opens a 
 
 ## AI Twin
 
-The backend lives in [`AI-Twin/`](AI-Twin/README.md): a FastAPI service (OpenAI tool calling, an Anthropic judge, Pydantic validation, rate limiting) hosted on a Hugging Face Space. Pushing changes under `AI-Twin/` to `main` redeploys it through GitHub Actions.
+The backend lives in [`AI-Twin/`](AI-Twin/README.md): a FastAPI service (OpenAI tool calling, RAG with Chroma, an Anthropic judge, Pydantic validation, rate limiting) hosted on a Hugging Face Space. Pushing changes under `AI-Twin/` to `main` redeploys it through GitHub Actions.
 
-Its README explains the architecture and the design decisions: the framework-agnostic core, why there is no RAG, the security choices, and how the API runs on a free Space.
+Its README explains the architecture and the design decisions: the framework-agnostic core, the RAG over a Markdown knowledge base, the security choices, and how the API runs on a free Space.
 
 ## Run everything locally
 

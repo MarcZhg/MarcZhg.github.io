@@ -13,3 +13,8 @@ output/
 # OS
 .DS_Store
 Thumbs.db
+
+AI-Twin/data/knowledge/
+AI-Twin/data/cv.pdf
+AI-Twin/data/summary.txt
+AI-Twin/data/vector_db/
