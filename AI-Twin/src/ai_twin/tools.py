@@ -45,7 +45,7 @@ record_user_details_json = {
 
 record_unknown_question_json = {
     "name": "record_unknown_question",
-    "description": "Record a question whose answer is NOT explicitly stated in the provided summary or CV. Call this BEFORE replying whenever you cannot answer from the provided information, including personal questions (opinions, family, etc.) and any fact not written in the context.",
+    "description": "Record a question about me that neither my summary and CV nor search_knowledge could answer. Call it BEFORE replying that you don't know. Also call it for personal questions not covered by the knowledge base (opinions, family, etc.).",
     "parameters": {
         "type": "object",
         "properties": {
@@ -56,9 +56,23 @@ record_unknown_question_json = {
     }
 }
 
+search_knowledge_json = {
+    "name": "search_knowledge",
+    "description": "Search my knowledge base (education, experience, projects, skills, involvement, interests, languages, career goals, recruiter FAQ). Use it when the visitor asks for details that my summary and CV in your instructions don't cover. Write specific queries.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "query": {"type": "string", "description": "A self-contained search query in English, e.g. 'document classifier BuyCo model evaluation'. Resolve references to earlier messages ('that project') into names."}
+        },
+        "required": ["query"],
+        "additionalProperties": False
+    }
+}
+
 tools = [
     {"type": "function", "function": record_user_details_json},
-    {"type": "function", "function": record_unknown_question_json}
+    {"type": "function", "function": record_unknown_question_json},
+    {"type": "function", "function": search_knowledge_json},
 ]
 
 tool_map = {
@@ -67,7 +81,8 @@ tool_map = {
 }
 
 
-def handle_tool_calls(tool_calls):
+def handle_tool_calls(tool_calls, extra_tools: dict | None = None):
+    available = {**tool_map, **(extra_tools or {})}
     results = []
     for tool_call in tool_calls:
         tool_name = tool_call.function.name
@@ -76,9 +91,13 @@ def handle_tool_calls(tool_calls):
             arguments = json.loads(tool_call.function.arguments)
         except json.JSONDecodeError:
             arguments = None
-        tool = tool_map.get(tool_name)
-        if tool and arguments is not None:
-            result = tool(**arguments)
+        tool = available.get(tool_name)
+        if tool and isinstance(arguments, dict):
+            try:
+                result = tool(**arguments)
+            except Exception as e:
+                print(f"Tool {tool_name} failed: {e!r}", flush=True)
+                result = f"Tool {tool_name} failed"
         else:
             result = f"Invalid tool call: {tool_name}"
         results.append({

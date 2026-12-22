@@ -9,6 +9,7 @@ from ai_twin.twin import MAX_MESSAGE_CHARS, RATE_WINDOW, Twin, MessageTooLong, R
 from ai_twin.context import build_system_prompt
 from ai_twin.judge import create_judge
 from ai_twin.config import ALLOWED_ORIGINS
+from ai_twin.rag import build_index
 
 
 MAX_CONTENT_LENGTH = 4000
@@ -35,7 +36,11 @@ class ChatResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.twin = Twin(OpenAI(), build_system_prompt(), create_judge())
+    # Rebuilt in memory at every start, from data/knowledge/. It only adds detail to the CV
+    # and summary in the prompt, but a failure here still stops the server.
+    knowledge = build_index()
+    print(f"Knowledge index built: {len(knowledge.get(include=[])['ids'])} chunks", flush=True)
+    app.state.twin = Twin(OpenAI(), build_system_prompt(), knowledge, create_judge())
     print("Twin created")
     yield
 
