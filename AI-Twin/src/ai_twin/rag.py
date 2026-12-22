@@ -72,9 +72,26 @@ def split_documents(
     return chunks
 
 
+class FastEmbedEmbeddings(Embeddings):
+    """Embeddings computed on CPU with ONNX Runtime (fastembed), without torch.
+
+    torch is left out on purpose: on a ZeroGPU Space, the `spaces` package patches it
+    and the Space no longer starts. The model is the same all-MiniLM-L6-v2, exported to ONNX.
+    """
+
+    def __init__(self, model_name: str = EMBEDDING_MODEL):
+        from fastembed import TextEmbedding
+        self.model = TextEmbedding(model_name=model_name, cuda=False)
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [vector.tolist() for vector in self.model.embed(texts)]
+
+    def embed_query(self, text: str) -> list[float]:
+        return next(iter(self.model.query_embed(text))).tolist()
+
+
 def create_embeddings(model_name: str = EMBEDDING_MODEL) -> Embeddings:
-    from langchain_huggingface import HuggingFaceEmbeddings 
-    return HuggingFaceEmbeddings(model_name=model_name, encode_kwargs={"normalize_embeddings": True})
+    return FastEmbedEmbeddings(model_name)
 
 
 def build_vector_store(chunks: list[Document], embeddings: Embeddings) -> Chroma:

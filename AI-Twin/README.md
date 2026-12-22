@@ -80,6 +80,8 @@ The OpenAI and Anthropic SDK calls are blocking. Routes are plain `def`, so Fast
 ### Hosting under a free-tier constraint
 On a free Hugging Face account, Docker Spaces are no longer available: the only Spaces that run a server are Gradio Spaces on ZeroGPU, and ZeroGPU only starts if a `@spaces.GPU` function is wired to a Gradio event. Rather than pay for a plan or move to another host, `app.py` mounts a minimal Gradio page containing that (never called) stub inside the FastAPI app and serves everything with uvicorn. The Space is a Gradio Space in name only.
 
+A second pitfall came with RAG: ZeroGPU patches torch as soon as it is installed, and the Space stopped starting ("No @spaces.GPU function detected during startup"). The embeddings are computed with fastembed instead (the same all-MiniLM-L6-v2 model exported to ONNX, run on CPU by ONNX Runtime), so torch is not a dependency at all. It also removed several GB of CUDA packages from the build.
+
 One pitfall surfaced only in production: Spaces enable Gradio's server-side rendering, whose Node server grabs the first free port from 7860 while the page is mounted, before uvicorn binds it. It went unnoticed locally because Windows lets `0.0.0.0:7860` and `127.0.0.1:7860` coexist, whereas Linux refuses the second bind. The stub is mounted with `ssr_mode=False`.
 
 The cost is a heavy dependency (Gradio) used only to boot, and reliance on platform behavior that may change. The core and the API do not depend on it: the `Dockerfile` runs the same API on any container host, as an escape hatch.
@@ -91,7 +93,7 @@ The cost is a heavy dependency (Gradio) used only to boot, and reliance on platf
 - **Cold starts**: a free Space sleeps when idle. The front end calls `/health` as soon as a visitor shows interest (hovering the widget) to boot it early, and shows a "waking up" status.
 - **Tests**: a pytest suite covers the RAG pipeline and the agent loop (fake embeddings, fake OpenAI client); the HTTP layer is still checked by hand, the next step is `TestClient` tests with a fake `Twin`.
 - **No retrieval evaluation yet**: search quality was checked on a few questions by hand. A small set of questions with their expected source file would measure it and catch regressions when the knowledge base changes.
-- **Startup time**: the embedding model is downloaded and the index rebuilt at every start, which lengthens cold starts.
+- **Startup time**: the embedding model (about 90 MB) is downloaded and the index rebuilt at every start, which adds a few seconds to cold starts.
 
 ## API
 
@@ -147,7 +149,7 @@ cp .env.example .env      # then set the keys
 uv run uvicorn ai_twin.api:app --reload --port 8000
 ```
 
-The first start downloads the embedding model (a few minutes); after that, `HF_HUB_OFFLINE=1` skips the online check and starts faster.
+The first start downloads the embedding model (about 90 MB, into fastembed's cache); after that, `HF_HUB_OFFLINE=1` skips the online check.
 
 Open http://localhost:8000/docs. To try the chat UI, serve the portfolio on port 5500 from the repository root (this origin is allowed by `.env.example`):
 
@@ -178,7 +180,7 @@ uv export --format requirements-txt --no-hashes --no-dev --no-emit-project -o re
 | `ALLOWED_ORIGINS`   | `https://marczhg.github.io` | Comma-separated origins allowed by CORS      |
 | `NTFY_TOPIC`        | (none)                      | ntfy.sh topic for notifications              |
 | `DATA_DIR`          | `data/`                     | Folder containing `cv.pdf`, `summary.txt` and `knowledge/` |
-| `EMBEDDING_MODEL`   | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model (Hugging Face) |
+| `EMBEDDING_MODEL`   | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model (any model fastembed supports) |
 | `CHUNK_SIZE`        | `800`                       | Maximum chunk length, in characters          |
 | `CHUNK_OVERLAP`     | `100`                       | Overlap between consecutive chunks           |
 | `RAG_TOP_K`         | `5`                         | Passages returned per search                 |
@@ -189,4 +191,4 @@ Pushing changes under `AI-Twin/` to `main` triggers `.github/workflows/deploy-ai
 
 ## Tech stack
 
-Python · FastAPI · Pydantic · OpenAI API (tool calling) · Anthropic API (judge) · pypdf · LangChain · Chroma · sentence-transformers · uv · Hugging Face Spaces · GitHub Actions
+Python · FastAPI · Pydantic · OpenAI API (tool calling) · Anthropic API (judge) · pypdf · LangChain · Chroma · fastembed (ONNX Runtime) · uv · Hugging Face Spaces · GitHub Actions
