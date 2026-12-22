@@ -153,6 +153,7 @@ httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscrip
     # via httpx2
 huggingface-hub==2.7.0
     # via
+    #   ai-twin
     #   gradio
     #   gradio-client
     #   kernels
